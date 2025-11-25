@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VibeFlix - Movie Collection</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        :root {
+            --primary: #e50914;
+            --dark: #141414;
+            --darker: #0a0a0a;
+            --light: #ffffff;
+            --gray: #808080;
+            --card-bg: #1a1a1a;
+            --accent: #00a8ff;
+        }
+
+        body {
+            background-color: var(--darker);
+            color: var(--light);
+            line-height: 1.6;
+            min-height: 100vh;
+            padding-bottom: 2rem;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 1.5rem;
+        }
+
+        /* Header Styles */
+        header {
+            background: linear-gradient(to bottom, rgba(20, 20, 20, 0.9), rgba(20, 20, 20, 0.7));
+            padding: 2rem 0;
+            text-align: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            backdrop-filter: blur(10px);
+        }
+
+        .logo {
+            font-size: 3rem;
+            font-weight: 800;
+            color: var(--primary);
+            text-shadow: 0 0 10px rgba(229, 9, 20, 0.7);
+            margin-bottom: 1.5rem;
+            letter-spacing: -1px;
+        }
+
+        .tagline {
+            color: var(--gray);
+            font-size: 1.2rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .search-container {
+            max-width: 600px;
+            margin: 0 auto;
+            position: relative;
+        }
+
+        #searchInput {
+            width: 100%;
+            padding: 1rem 1.5rem;
+            border-radius: 50px;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            background-color: rgba(0, 0, 0, 0.5);
+            color: var(--light);
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        #searchInput:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 15px rgba(229, 9, 20, 0.5);
+        }
+
+        #searchInput::placeholder {
+            color: var(--gray);
+        }
+
+        /* Main Content */
+        main {
+            padding: 2rem 0;
+        }
+
+        .section-title {
+            font-size: 1.8rem;
+            margin-bottom: 1.5rem;
+            color: var(--light);
+            border-left: 4px solid var(--primary);
+            padding-left: 1rem;
+        }
+
+        /* Movie Grid */
+        .movies-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 2rem;
+        }
+
+        /* Movie Card */
+        .movie-card {
+            background-color: var(--card-bg);
+            border-radius: 10px;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.5);
+            position: relative;
+            opacity: 0;
+            transform: translateY(20px);
+            animation: fadeIn 0.5s ease forwards;
+        }
+
+        @keyframes fadeIn {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .movie-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 10px 25px rgba(229, 9, 20, 0.3);
+        }
+
+        .movie-poster {
+            width: 100%;
+            height: 300px;
+            object-fit: cover;
+            display: block;
+        }
+
+        .movie-info {
+            padding: 1.2rem;
+        }
+
+        .movie-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .movie-year {
+            color: var(--gray);
+            font-size: 0.9rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .movie-rating {
+            display: flex;
+            align-items: center;
+            color: #ffc107;
+        }
+
+        .rating-value {
+            margin-left: 0.5rem;
+            font-weight: 600;
+        }
+
+        /* Loading Spinner */
+        .spinner {
+            display: none;
+            width: 50px;
+            height: 50px;
+            border: 5px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: var(--primary);
+            animation: spin 1s ease-in-out infinite;
+            margin: 2rem auto;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 3rem 1rem;
+            color: var(--gray);
+        }
+
+        .empty-state i {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            color: var(--gray);
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 2rem 0;
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .logo {
+                font-size: 2.5rem;
+            }
+
+            .movies-grid {
+                grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+                gap: 1.5rem;
+            }
+
+            .movie-poster {
+                height: 240px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .logo {
+                font-size: 2rem;
+            }
+
+            .movies-grid {
+                grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+                gap: 1rem;
+            }
+
+            .movie-poster {
+                height: 200px;
+            }
+
+            .movie-info {
+                padding: 0.8rem;
+            }
+
+            .movie-title {
+                font-size: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1 class="logo">VibeFlix</h1>
+            <p class="tagline">Your Personal Movie Collection</p>
+            <div class="search-container">
+                <input type="text" id="searchInput" placeholder="Search for movies...">
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <h2 class="section-title" id="resultsTitle">Featured Movies</h2>
+        <div class="spinner" id="loadingSpinner"></div>
+        <div class="movies-grid" id="moviesGrid">
+            <!-- Movie cards will be inserted here by JavaScript -->
+        </div>
+        <div class="empty-state" id="emptyState" style="display: none;">
+            <i class="fas fa-film"></i>
+            <h3>No movies found</h3>
+            <p>Try searching for a different title</p>
+        </div>
+    </main>
+
+    <footer class="container">
+        <p>VibeFlix &copy; 2023 - Your Personal Movie Collection</p>
+    </footer>
+
+    <script>
+        // Custom movie database
+        const movies = [
+            {
+                id: 1,
+                title: "Inception",
+                year: 2010,
+                rating: 8.8,
+                poster: "inception_keyart.jpg",
+                genre: "Sci-Fi, Action"
+            },
+            {
+                id: 2,
+                title: "The Dark Knight",
+                year: 2008,
+                rating: 9.0,
+                poster: "71dwS9phhCL._AC_UF894,1000_QL80_.jpg",
+                genre: "Action, Crime, Drama"
+            },
+            {
+                id: 3,
+                title: "Pulp Fiction",
+                year: 1994,
+                rating: 8.9,
+                poster: "45176.jpeg",
+                genre: "Crime, Drama"
+            },
+            {
+                id: 4,
+                title: "The Matrix",
+                year: 1999,
+                rating: 8.7,
+                poster: "TheMatrix_Poster_02.jpg",
+                genre: "Action, Sci-Fi"
+            },
+            {
+                id: 5,
+                title: "Forrest Gump",
+                year: 1994,
+                rating: 8.8,
+                poster: "saHP97rTPS5eLmrLQEcANmKrsFl.webp",
+                genre: "Drama, Romance"
+            },
+            {
+                id: 6,
+                title: "Interstellar",
+                year: 2014,
+                rating: 8.6,
+                poster: "hDO9K7NLSUHTis7QDeEdH64KEJ2.webp",
+                genre: "Adventure, Drama, Sci-Fi"
+            },
+            {
+                id: 7,
+                title: "The Godfather",
+                year: 1972,
+                rating: 9.2,
+                poster: "s-l1200.jpg",
+                genre: "Crime, Drama"
+            },
+            {
+                id: 8,
+                title: "Fight Club",
+                year: 1999,
+                rating: 8.8,
+                poster: "81D+KJkO4SL._AC_UF894,1000_QL80_.jpg",
+                genre: "Drama"
+            },
+            {
+                id: 9,
+                title: "The Shawshank Redemption",
+                year: 1994,
+                rating: 9.3,
+                poster: "shawshank_redemption_1994_netherlands_original_film_art_f_1200x.webp",
+                genre: "Drama"
+            },
+            {
+                id: 10,
+                title: "Avengers: Endgame",
+                year: 2019,
+                rating: 8.4,
+                poster: "AVENGERS_ENDGAME_POSTER.jpg",
+                genre: "Action, Adventure, Drama"
+            },
+            {
+                id: 11,
+                title: "Parasite",
+                year: 2019,
+                rating: 8.6,
+                poster: "MOVIB38955__84660.jpg",
+                genre: "Comedy, Drama, Thriller"
+            },
+            {
+                id: 12,
+                title: "Spirited Away",
+                year: 2001,
+                rating: 8.6,
+                poster: "61ON14PVzoL._AC_SL1000_.jpg",
+                genre: "Animation, Adventure, Family"
+            }
+        ];
+
+        // DOM Elements
+        const searchInput = document.getElementById('searchInput');
+        const moviesGrid = document.getElementById('moviesGrid');
+        const loadingSpinner = document.getElementById('loadingSpinner');
+        const emptyState = document.getElementById('emptyState');
+        const resultsTitle = document.getElementById('resultsTitle');
+
+        // State
+        let currentSearchTerm = '';
+        let searchTimeout = null;
+
+        // Initialize the app
+        document.addEventListener('DOMContentLoaded', () => {
+            // Load movies on initial load
+            displayMovies(movies);
+            
+            // Set up search functionality
+            searchInput.addEventListener('input', handleSearch);
+        });
+
+        // Display movies in the grid
+        function displayMovies(moviesToDisplay) {
+            moviesGrid.innerHTML = '';
+            emptyState.style.display = 'none';
+            
+            if (!moviesToDisplay || moviesToDisplay.length === 0) {
+                showEmptyState();
+                return;
+            }
+            
+            moviesToDisplay.forEach((movie, index) => {
+                const movieCard = createMovieCard(movie, index);
+                moviesGrid.appendChild(movieCard);
+            });
+        }
+
+        // Create a movie card element
+        function createMovieCard(movie, index) {
+            const card = document.createElement('div');
+            card.className = 'movie-card';
+            card.style.animationDelay = `${index * 0.1}s`;
+            
+            const rating = movie.rating ? movie.rating.toFixed(1) : 'N/A';
+            
+            card.innerHTML = `
+                <img src="${movie.poster}" alt="${movie.title}" class="movie-poster">
+                <div class="movie-info">
+                    <h3 class="movie-title">${movie.title}</h3>
+                    <div class="movie-year">${movie.year} • ${movie.genre}</div>
+                    <div class="movie-rating">
+                        <i class="fas fa-star"></i>
+                        <span class="rating-value">${rating}</span>
+                    </div>
+                </div>
+            `;
+            
+            return card;
+        }
+
+        // Handle search input with debouncing
+        function handleSearch(event) {
+            const query = event.target.value.trim().toLowerCase();
+            
+            // Clear previous timeout
+            if (searchTimeout) {
+                clearTimeout(searchTimeout);
+            }
+            
+            // Set new timeout to search after user stops typing
+            searchTimeout = setTimeout(() => {
+                if (query !== currentSearchTerm) {
+                    currentSearchTerm = query;
+                    
+                    if (query) {
+                        showLoading();
+                        setTimeout(() => {
+                            const filteredMovies = movies.filter(movie => 
+                                movie.title.toLowerCase().includes(query) || 
+                                movie.genre.toLowerCase().includes(query)
+                            );
+                            displayMovies(filteredMovies);
+                            resultsTitle.textContent = `Search Results for "${query}"`;
+                            hideLoading();
+                        }, 500);
+                    } else {
+                        displayMovies(movies);
+                        resultsTitle.textContent = 'Featured Movies';
+                    }
+                }
+            }, 500);
+        }
+
+        // Show loading spinner
+        function showLoading() {
+            loadingSpinner.style.display = 'block';
+            moviesGrid.style.opacity = '0.5';
+        }
+
+        // Hide loading spinner
+        function hideLoading() {
+            loadingSpinner.style.display = 'none';
+            moviesGrid.style.opacity = '1';
+        }
+
+        // Show empty state
+        function showEmptyState() {
+            moviesGrid.innerHTML = '';
+            emptyState.style.display = 'block';
+        }
+    </script>
+</body>
+</html>
